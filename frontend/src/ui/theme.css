@@ -1,0 +1,679 @@
+:root {
+  --glass: rgba(14, 17, 21, 0.72);
+  --line: rgba(255, 255, 255, 0.08);
+  --text: #e8edf2;
+  --text-2: #a3adb7;
+  --text-3: #6d7781;
+  --accent: #3fe0d0;
+  --accent-soft: rgba(63, 224, 208, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.14);
+  --radius: 14px;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.38), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+  --gutter: 20px;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #07090b;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+#world {
+  position: fixed;
+  inset: 0;
+}
+#world canvas {
+  display: block;
+  touch-action: none;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+#ui > * {
+  pointer-events: auto;
+}
+
+.glass {
+  background: var(--glass);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.clock {
+  position: absolute;
+  top: var(--gutter);
+  right: var(--gutter);
+  width: 288px;
+  max-height: calc(100vh - 2 * var(--gutter));
+  overflow-y: auto;
+  padding: 14px 16px 12px;
+}
+.clock-brand {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.clock-time {
+  font-family: var(--mono);
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.clock-time .sec {
+  font-size: 15px;
+  color: var(--text-3);
+  margin-left: 4px;
+}
+.clock-date {
+  margin-top: 6px;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+.clock-sky {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--text-3);
+  font-size: 12px;
+}
+.clock-sky svg {
+  width: 14px;
+  height: 14px;
+}
+.clock-weather[hidden] {
+  display: none;
+}
+.clock-preview .clock-time {
+  color: var(--accent);
+}
+
+/* Time slider (top of clock card) */
+.ts {
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
+}
+.ts-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.ts-title {
+  font-weight: 600;
+}
+.ts-time {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent);
+}
+.ts.live .ts-time {
+  color: var(--text);
+}
+.ts-live {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ts-live:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.ts-live:disabled {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: transparent;
+  cursor: default;
+}
+.ts-range {
+  width: 100%;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.ts-range:focus-visible,
+.ts-live:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.ts-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+/* Top-left stack: perf + quality */
+.ui-tl {
+  position: absolute;
+  top: var(--gutter);
+  left: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 168px;
+}
+.perf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0 14px;
+  border: none;
+  line-height: 1;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.perf:hover {
+  filter: brightness(1.06);
+}
+.perf:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.perf-key {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.perf-val {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent);
+  text-align: right;
+  white-space: nowrap;
+}
+.qd {
+  width: 100%;
+  padding: 0;
+}
+.qd-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 0;
+  height: 40px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.qd-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.qd-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.qd-lbl {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.qd-val {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.hint {
+  position: absolute;
+  left: var(--gutter);
+  bottom: var(--gutter);
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text-2);
+  pointer-events: none;
+}
+
+@media (max-width: 540px) {
+  .clock {
+    top: auto;
+    bottom: var(--gutter);
+    left: var(--gutter);
+    right: var(--gutter);
+    width: auto;
+  }
+}
+/* Weather controls (bottom of clock card) */
+.clock-wind[hidden] {
+  display: none;
+}
+.wx {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.wx-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.wx-toggle svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.15s;
+  transform: rotate(-90deg);
+}
+.wx.open .wx-toggle svg {
+  transform: none;
+}
+.wx-toggle:focus-visible,
+.wx-chip:focus-visible,
+.wx-dial:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.wx-mode {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-3);
+}
+.wx-mode.manual {
+  color: var(--accent);
+}
+.wx-body {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.wx-body[hidden] {
+  display: none;
+}
+.wx-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.wx-chip {
+  height: 24px;
+  padding: 0 4px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.wx-chip:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text);
+}
+.wx-chip.active {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+.wx-row {
+  display: grid;
+  grid-template-columns: 62px 1fr 64px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.wx-lbl {
+  color: var(--text-3);
+}
+.wx-val {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-2);
+  text-align: right;
+  white-space: nowrap;
+}
+.wx-air-text {
+  font-size: 11px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wx-row.manual .wx-val,
+.wx-row.manual .wx-lbl {
+  color: var(--accent);
+}
+.wx-dial-wrap {
+  display: flex;
+  justify-content: center;
+}
+.wx-dial {
+  width: 34px;
+  height: 34px;
+  cursor: grab;
+  touch-action: none;
+}
+.wx-dial-ring {
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: var(--line-strong);
+}
+.wx-dial-n {
+  fill: var(--text-3);
+  font-size: 6px;
+  font-family: var(--mono);
+  text-anchor: middle;
+}
+.wx-dial g {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.wx-row.manual .wx-dial g {
+  stroke: var(--accent);
+}
+
+/* Place button on the clock card */
+.clock-place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: -2px 0 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+.clock-place:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+}
+.clock-place:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.clock-place svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--accent);
+}
+.clock-place-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clock-place-change {
+  font-size: 11px;
+  color: var(--accent);
+}
+
+/* Place picker (map) */
+.pp-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--gutter);
+  background: rgba(4, 6, 8, 0.5);
+  z-index: 20;
+}
+.pp {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  width: min(1040px, 100%);
+  height: min(680px, 100%);
+  overflow: hidden;
+}
+.pp-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+}
+.pp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pp-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.pp-close {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.pp-search {
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.pp-search:focus,
+.pp-btn:focus-visible,
+.pp-use:focus-visible,
+.pp-hit:focus-visible,
+.pp-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.pp-results {
+  display: grid;
+  gap: 2px;
+}
+.pp-hit {
+  display: grid;
+  gap: 1px;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pp-hit:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+.pp-hit-name {
+  font-size: 13px;
+}
+.pp-hit-detail,
+.pp-empty,
+.pp-hint {
+  font-size: 11.5px;
+  color: var(--text-3);
+  margin: 0;
+}
+.pp-btn {
+  height: 32px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.pp-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.pp-info {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.pp-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.pp-name {
+  font-size: 15px;
+  font-weight: 600;
+}
+.pp-detail {
+  font-size: 12px;
+  color: var(--text-3);
+}
+.pp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.pp-row svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.pp-error {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #f0a37a;
+}
+.pp-use {
+  margin-top: 8px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #06201d;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pp-use:hover {
+  filter: brightness(1.08);
+}
+.pp-map {
+  min-height: 0;
+  background: #0d1216;
+}
+@media (max-width: 720px) {
+  .pp {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(260px, 1fr);
+    height: 100%;
+  }
+  .pp-side {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    max-height: 45vh;
+  }
+}
+
+/* Season section */
+.sx {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.sx-head {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.wx-row-select {
+  grid-template-columns: 62px 1fr;
+}
+.wx-select {
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+.wx-select option {
+  background: #12171c;
+  color: var(--text);
+}
+.wx-select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
