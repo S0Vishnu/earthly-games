@@ -1,0 +1,19 @@
+{
+  "name": "earthly-games",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Earthly Games — multiplayer 3D world for web and desktop",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix backend && npm install --prefix frontend",
+    "dev": "concurrently -n server,web -c cyan,green \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "dev:desktop": "concurrently -n server,desktop -c cyan,magenta \"npm run dev --prefix backend\" \"npm run electron:dev --prefix frontend\"",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix backend && npm run build --prefix frontend",
+    "build:desktop": "npm run build --prefix backend && npm run electron:build --prefix frontend",
+    "typecheck": "npm run typecheck --prefix backend && npm run typecheck --prefix frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

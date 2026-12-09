@@ -1,17 +1,25 @@
 {
-  "name": "three-world",
+  "name": "earthly-games-client",
   "version": "0.1.0",
   "private": true,
-  "description": "Realistic Three.js world.",
+  "description": "Earthly Games 3D multiplayer client for Web and Desktop (Electron).",
   "type": "module",
+  "main": "./out/main/index.js",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "electron:dev": "electron-vite dev",
+    "electron:build": "tsc --noEmit && electron-vite build",
+    "electron:preview": "electron-vite preview",
+    "electron:pack": "tsc --noEmit && electron-vite build && electron-builder",
+    "electron:pack:win": "tsc --noEmit && electron-vite build && electron-builder --win",
+    "electron:pack:mac": "tsc --noEmit && electron-vite build && electron-builder --mac",
+    "electron:pack:linux": "tsc --noEmit && electron-vite build && electron-builder --linux"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.0",
@@ -20,16 +28,52 @@
     "leaflet": "^1.9.4",
     "n8ao": "2.1",
     "postprocessing": "6.39",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "simplex-noise": "^4.0.3",
+    "socket.io-client": "^4.8.3",
     "suncalc": "^2.1.4",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@electron-toolkit/preload": "^3.0.2",
+    "@electron-toolkit/utils": "^4.0.0",
     "@types/leaflet": "^1.9.12",
     "@types/node": "^22.10.0",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.1",
     "@types/suncalc": "^1.9.2",
     "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^35.2.0",
+    "electron-builder": "^26.0.12",
+    "electron-vite": "^3.1.0",
     "typescript": "5.9",
     "vite": "^6.0.0"
+  },
+  "build": {
+    "appId": "com.earthlygames.app",
+    "productName": "Earthly Games",
+    "directories": {
+      "output": "release/${version}"
+    },
+    "files": [
+      "out/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": ["dmg"]
+    },
+    "linux": {
+      "target": ["AppImage"]
+    }
   }
 }

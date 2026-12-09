@@ -4,7 +4,8 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": ["vite/client"],
+    "jsx": "react-jsx",
+    "types": ["vite/client", "node"],
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
@@ -14,5 +15,5 @@
     "verbatimModuleSyntax": false,
     "noUnusedLocals": false
   },
-  "include": ["src", "config", "vite.config.ts"]
+  "include": ["src", "config", "electron", "vite.config.ts", "electron.vite.config.ts"]
 }

@@ -1,0 +1,25 @@
+{
+  "serverPort": 2567,
+  "maxPlayersPerLobby": 12,
+  "playerColors": [
+    "#3fe0d0",
+    "#ff6b6b",
+    "#ffd166",
+    "#6ee7b7",
+    "#60a5fa",
+    "#c084fc",
+    "#fb923c",
+    "#f472b6",
+    "#a3e635",
+    "#38bdf8",
+    "#f87171",
+    "#e2e8f0"
+  ],
+  "physics": {
+    "walkSpeed": 7.5,
+    "sprintSpeed": 15.0,
+    "jumpVelocity": 9.2,
+    "gravity": 24.0,
+    "cubeSize": 1.0
+  }
+}
